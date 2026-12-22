@@ -1,5 +1,14 @@
 # Bank Customer Churn Prediction and Risk Scoring
 
+<p>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="Scikit-learn">
+  <img src="https://img.shields.io/badge/XGBoost-EC6B23?style=flat-square" alt="XGBoost">
+  <img src="https://img.shields.io/badge/SHAP-Explainability-5B8FF9?style=flat-square" alt="SHAP">
+  <img src="https://img.shields.io/badge/Streamlit-App-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit">
+</p>
+
+
 An end-to-end machine-learning project that estimates bank customer churn probability and converts the output into an interpretable 0–100 risk score. The repository includes analysis notebooks, prepared train/test data, serialized model artefacts, explainability outputs, and a Streamlit dashboard.
 
 ## Business problem
