@@ -29,7 +29,7 @@ The Streamlit app applies the same feature formulas before passing the customer 
 
 ## Model comparison
 
-Five classifiers were evaluated on the same holdout test set. The selected model was Gradient Boosting, chosen by ROC-AUC.
+Five classifiers were evaluated on the same holdout test set. The selected model was Gradient Boosting, chosen using cross-validation ROC-AUC on the training set (rather than selecting on the holdout test set).
 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
 |---|---:|---:|---:|---:|---:|
