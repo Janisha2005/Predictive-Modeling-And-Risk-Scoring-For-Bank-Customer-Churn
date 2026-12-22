@@ -118,7 +118,7 @@ if page == "Risk Calculator":
             "Year",
             min_value=2000,
             max_value=2100,
-            value=2026,
+            value=2025,
             step=1
         )
 
