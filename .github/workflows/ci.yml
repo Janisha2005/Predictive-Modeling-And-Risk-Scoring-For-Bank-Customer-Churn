@@ -1,0 +1,50 @@
+name: Python validation
+
+on:
+  push:
+    branches:
+      - main
+      - maintenance/remove-notebook-checkpoints
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check application syntax
+        run: python -m py_compile app.py
+
+      - name: Validate notebooks and dependency manifest
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          notebooks = [
+              "01_EDA.ipynb",
+              "02_Preprocessing_and_Feature_Engineering.ipynb",
+              "03_All_Models_Evaluation_and_Risk_Scoring.ipynb",
+              "04_Explainability_and_Final_Analysis.ipynb",
+          ]
+          for filename in notebooks:
+              notebook = json.loads(Path(filename).read_text(encoding="utf-8"))
+              assert notebook.get("cells"), f"No cells found in {filename}"
+
+          requirements = [
+              line.strip()
+              for line in Path("requirements.txt").read_text(encoding="utf-8").splitlines()
+              if line.strip() and not line.strip().startswith("#")
+          ]
+          assert requirements, "requirements.txt is empty"
+          print("Notebook JSON and requirements manifest validated.")
+          PY
