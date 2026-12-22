@@ -1,28 +1,51 @@
 # Bank Customer Churn Prediction and Risk Scoring
 
-A machine-learning project that estimates the probability of bank customer churn and translates the predicted probability into an interpretable risk score. A Streamlit application provides an interactive interface for evaluating an individual customer and exploring risk distributions from a supplied predictions file.
+A supervised machine-learning project that estimates bank customer churn probability and converts it into an interpretable 0–100 risk score. A Streamlit application supports individual customer scoring and exploration of holdout-set risk distributions.
 
 ## Problem
 
-Customer attrition can affect revenue and long-term customer relationships. This project explores how historical customer attributes can be used to estimate churn risk and support further investigation by analysts.
+Customer attrition can affect revenue and long-term customer relationships. This project evaluates whether historical customer attributes can help identify customers with higher predicted churn probability.
 
-## Application Features
+## Dataset and workflow
 
-- **Risk Calculator:** accepts customer attributes, applies the project's feature engineering, and displays churn probability, a 0–100 risk score, and a risk category.
-- **Risk Distribution:** reads `risk_predictions.csv` when available and displays counts by risk category. If actual churn labels are present, it also calculates observed churn rates by category.
-- **Feature Information:** documents the input and engineered features.
-- **About Project:** describes the modelling and explainability methods.
+- 10,000 customer records.
+- Chronological workflow is not claimed; the notebook uses a stratified 80/20 train/test split.
+- Training set: 8,000 records.
+- Holdout test set: 2,000 records.
+- Preprocessing is fitted on the training data inside a scikit-learn pipeline.
 
-## Feature Engineering
+The workflow covers exploratory analysis, feature engineering, preprocessing, model comparison, risk scoring, SHAP analysis, and partial dependence plots.
+
+## Feature engineering
+
+The model uses the original customer attributes plus four engineered features:
 
 - `BalanceSalaryRatio`
 - `ProductDensity`
 - `EngagementProductInteraction`
 - `AgeTenureInteraction`
 
-The prediction interface expects a trained model at `final_model.pkl` that is compatible with the feature schema used by the application.
+The Streamlit app applies the same feature formulas before passing the customer record to the saved `final_model.pkl` pipeline.
 
-## Risk Categories
+## Model comparison
+
+Five classifiers were evaluated on the same holdout test set. The selected model was Gradient Boosting, chosen by ROC-AUC.
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| Gradient Boosting | 0.8675 | 0.7817 | 0.4840 | 0.5979 | 0.8680 |
+| XGBoost | 0.8690 | 0.7821 | 0.4939 | 0.6054 | 0.8666 |
+| Random Forest | 0.8685 | 0.7880 | 0.4840 | 0.5997 | 0.8545 |
+| Decision Tree | 0.8585 | 0.7696 | 0.4349 | 0.5557 | 0.8368 |
+| Logistic Regression | 0.8060 | 0.5704 | 0.1892 | 0.2841 | 0.7735 |
+
+The selected Gradient Boosting model has a holdout ROC-AUC of **0.8680**, F1 score of **0.5979**, and churn-class recall of **0.4840** at the default classification threshold. Accuracy alone would hide the missed-churn trade-off.
+
+The notebook also explores alternative classification thresholds. For example, a 0.30 threshold produced 0.621 precision and 0.649 recall in the recorded holdout results. This is a threshold trade-off, not a universally optimal operating point.
+
+## Risk scoring
+
+The predicted churn probability is multiplied by 100 to create a risk score.
 
 | Category | Score interval |
 |---|---:|
@@ -31,30 +54,51 @@ The prediction interface expects a trained model at `final_model.pkl` that is co
 | High | 60–79 |
 | Very High | 80–100 |
 
-These are project-defined operational thresholds, not validated banking or regulatory standards.
+These are project-defined bands, not validated banking or regulatory standards.
 
-## Models and Explainability
+## Streamlit application
 
-The project documentation identifies Logistic Regression, Decision Tree, Random Forest, Gradient Boosting, and XGBoost as models considered during experimentation. The project also describes feature importance, SHAP, and Partial Dependence Plots as explainability methods. Refer to the experiment notebooks or reports for the exact selected model and evaluation results.
+- **Risk Calculator:** accepts customer attributes and displays predicted churn probability, risk score, and risk category.
+- **Risk Distribution:** visualizes the holdout predictions stored in `risk_predictions.csv`; where actual labels are present, it also displays observed churn rates by risk category.
+- **Feature Information:** explains model inputs and engineered features.
+- **About Project:** summarizes the modelling and explainability workflow.
 
-## Tech Stack
+The app loads `final_model.pkl`. The standalone `random_forest.pkl` artifact is an experimental model output and is not required by the Streamlit application; it is approximately 51.6 MB.
 
-Python, Streamlit, Pandas, NumPy, Scikit-learn, Joblib, Matplotlib, and XGBoost.
+## Explainability
 
-## Run Locally
+The notebooks include model feature importance, SHAP-based explanations, and Partial Dependence Plots (PDPs). These describe model behaviour on this dataset; they do not establish causal relationships.
 
-1. Clone this repository.
+## Tech stack
+
+Python, Streamlit, Pandas, NumPy, Scikit-learn, Joblib, Matplotlib, Seaborn, and XGBoost.
+
+## Run locally
+
+1. Clone the repository.
 2. Create and activate a virtual environment.
-3. Install dependencies: `pip install -r requirements.txt`.
-4. Ensure `final_model.pkl` is present in the project directory. Add `risk_predictions.csv` to use the Risk Distribution page.
-5. Start the application: `streamlit run app.py`.
+3. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+4. Confirm `final_model.pkl` is present in the project directory.
+5. Start the app:
+
+```bash
+streamlit run app.py
+```
+
+The `.ipynb_checkpoints/` directory is generated by Jupyter and is excluded from version control.
 
 ## Limitations
 
-- Predictions depend on the training data, preprocessing, and feature schema used to create `final_model.pkl`.
-- The displayed risk bands are project-defined thresholds.
-- This is an academic decision-support prototype, not a production banking risk system.
-- Model performance and business impact should be assessed using a documented holdout evaluation, calibration analysis, and domain review before real-world use.
+- The model is trained on a specific dataset and feature schema; its outputs should not be generalized to other banks without external validation.
+- Holdout churn recall is 0.484 at the default threshold, so a material share of actual churn cases is missed.
+- Risk bands are operational labels defined for this project and require calibration and domain review before any real-world use.
+- The application is an academic decision-support prototype, not a production banking risk system.
+- Model performance and business impact require independent validation, calibration analysis, fairness assessment, and domain review.
 
 ## Author
 
